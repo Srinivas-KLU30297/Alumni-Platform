@@ -1,0 +1,52 @@
+const mysql = require('mysql2/promise');
+
+const dbConfig = {
+  host: process.env.DB_HOST || '127.0.0.1',
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '@Sinu8541',
+  database: process.env.DB_NAME || 'kl_alumni_db',
+  port: process.env.DB_PORT || 3306,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 0
+};
+
+// Create connection pool
+const pool = mysql.createPool(dbConfig);
+
+// Test database connection
+const testConnection = async () => {
+  try {
+    const connection = await pool.getConnection();
+    console.log('✅ Database connected successfully');
+    connection.release();
+    return true;
+  } catch (error) {
+    console.error('❌ Database connection failed:', error.message);
+    return false;
+  }
+};
+
+// Execute query helper
+const executeQuery = async (query, params = []) => {
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    const [results] = await connection.execute(query, params);
+    return results;
+  } catch (error) {
+    console.error('Query error:', error);
+    throw error;
+  } finally {
+    if (connection) connection.release();
+  }
+};
+
+module.exports = {
+  pool,
+  testConnection,
+  executeQuery,
+  dbConfig
+};
